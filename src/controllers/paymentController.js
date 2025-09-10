@@ -2,7 +2,7 @@ const Order = require('../models/Order');
 const paypal = require('@paypal/checkout-server-sdk');
 const https = require('https');
 const mongoose = require('mongoose');
-const User = require('../models/User');
+ const User = require('../models/User');
 const { sendPaymentConfirmation, sendOrderConfirmation } = require('../utils/emailService');
 
 // === PAYPAL CONFIGURATION ===
