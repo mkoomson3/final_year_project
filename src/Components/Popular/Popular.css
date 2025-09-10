@@ -1,0 +1,43 @@
+.popular{
+    padding: 48px 0;
+    background: #fff;
+    display: flex;
+    flex-direction:column ;
+    align-items: center;
+    gap: 10px;
+    height: 90vh;
+}
+.popular h1{
+    font-size: 2.2rem;
+    color: #ff4141;
+    font-weight: 800;
+    margin-bottom: 8px;
+    text-align: center;
+}
+.popular hr{
+    width: 60px;
+    height: 4px;
+    background: #ff4141;
+    border: none;
+    border-radius: 2px;
+    margin: 0 auto 32px auto;
+}
+.popular-item{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 32px;
+    justify-content: center;
+}
+.popular-item > * {
+    background: #fff;
+    border-radius: 18px;
+    box-shadow: 0 4px 24px -8px #ff414122;
+    transition: transform 0.2s, box-shadow 0.2s;
+    padding: 18px 12px;
+    min-width: 220px;
+    max-width: 260px;
+}
+.popular-item > *:hover {
+    transform: translateY(-8px) scale(1.03);
+    box-shadow: 0 8px 32px -8px #ff414155;
+}

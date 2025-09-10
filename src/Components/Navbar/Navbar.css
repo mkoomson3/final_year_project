@@ -1,0 +1,297 @@
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 50px;
+    box-shadow: 0 1px 3px -2px black;
+    background: white;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+}
+
+.nav-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+}
+
+.logo-icon {
+    font-size: 28px;
+    color: #ff4141;
+    transition: transform 0.3s ease;
+}
+
+
+.logo-icon:hover {
+    transform: scale(1.1) rotate(-5deg);
+}
+
+.logo-text {
+    color: #171717;
+    font-size: 24px;
+    font-weight: bold;
+    text-decoration: none;
+    transition: color 0.3s ease;
+}
+
+.logo-text:hover {
+    color: #ff4141;
+}
+
+.nav-brand {
+    font-size: 24px;
+    font-weight: bold;
+}
+
+.nav-brand a {
+    color: #171717;
+    text-decoration: none;
+}
+
+.menu-toggle {
+    display: none;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 8px;
+    color: #626262;
+}
+
+.menu-toggle .icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #626262;
+    font-size: 24px;
+}
+
+.nav-menu {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.nav-menu a {
+    color: #626262;
+    text-decoration: none;
+    font-size: 16px;
+    font-weight: 500;
+    transition: color 0.3s ease;
+}
+
+.nav-menu a:hover {
+    color: #FF4141;
+}
+
+.nav-menu button {
+    background: none;
+    border: none;
+    color: #626262;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: color 0.3s ease;
+}
+
+.nav-menu button:hover {
+    color: #FF4141;
+}
+
+.user-menu {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 150px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+.user-menu a,
+.user-menu button {
+    text-align: left;
+    padding: 8px 16px;
+    width: 100%;
+}
+
+.nav-logo img {
+    width: 50px;
+    height: 50px;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+.nav-logo p{
+    color: #171717;
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.nav-login-cart {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.nav-login-cart button {
+    width: 100px;
+    height: 40px;
+    outline: none;
+    border: 1px solid #7a7a7a;
+    border-radius: 75px;
+    color: #515151;
+    font-size: 16px;
+    font-weight: 500;
+    background: white;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.nav-login-cart button:hover {
+    background: #f3f3f3;
+}
+
+.nav-login-cart img {
+    width: 38px;
+    height: 38px;
+    object-fit: contain;
+    filter: drop-shadow(0 2px 6px #ff414122);
+    transition: transform 0.2s;
+}
+
+.nav-login-cart img:hover {
+    transform: scale(1.1) rotate(-8deg);
+}
+
+.nav-cart-count{
+    width: 22px;
+    height: 22px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: -35px;
+    margin-left: -55px;
+    border-radius: 11px;
+    font-size: 14px;
+    background: red;
+    color: white;
+}
+
+.user-section {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.user-section span {
+    color: #515151;
+    font-size: 16px;
+    font-weight: 500;
+}
+
+.profile-link {
+    color: #515151;
+    text-decoration: none;
+    font-size: 16px;
+    font-weight: 500;
+    transition: color 0.3s ease;
+}
+
+.profile-link:hover {
+    color: #FF4141;
+}
+
+@media (max-width: 1280px) {
+    .navbar {
+        padding: 12px 50px;
+    }
+    .nav-logo img {
+        width: 40px;
+        height: 40px;
+    }
+    .nav-logo p {
+        font-size: 18px;
+    }
+    .nav-menu {
+        gap: 30px;
+        font-size: 14px;
+    }
+    .nav-login-cart button {
+        width: 90px;
+        height: 35px;
+        font-size: 14px;
+    }
+}
+
+@media (max-width: 1024px) {
+    .navbar {
+        padding: 12px 30px;
+    }
+    .nav-menu {
+        gap: 25px;
+        font-size: 13px;
+    }
+    .nav-login-cart button {
+        width: 80px;
+        height: 35px;
+        font-size: 13px;
+    }
+}
+
+@media (max-width: 768px) {
+    .navbar {
+        padding: 12px 20px;
+    }
+    .menu-toggle {
+        display: block;
+    }
+    .nav-menu {
+        position: fixed;
+        top: 70px;
+        left: 0;
+        right: 0;
+        background: white;
+        padding: 20px;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+        transform: translateY(-100%);
+        opacity: 0;
+        transition: all 0.3s ease;
+    }
+    .nav-menu.active {
+        transform: translateY(0);
+        opacity: 1;
+    }
+    .user-menu {
+        position: static;
+        border: none;
+        box-shadow: none;
+        padding: 0;
+    }
+}
+
+@media (max-width: 500px) {
+    .navbar {
+        padding: 8px 0px;
+        gap: 0;
+    }
+    .nav-logo {
+        transform: scale(0.8);
+    }
+    .nav-login-cart {
+        transform: scale(0.8);
+    }
+    .nav-login-cart button {
+        width: 60px;
+        height: 25px;
+        font-size: 11px;
+    }
+}

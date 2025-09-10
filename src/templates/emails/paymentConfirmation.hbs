@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Payment Confirmation - Order #{{orderNumber}}</title>
+  <style>
+    body { font-family: Arial, Helvetica, sans-serif; color: #111827; margin: 0; padding: 0; background: #f3f4f6; }
+    .container { max-width: 640px; margin: 24px auto; background: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+    .header { background: #111827; color: #ffffff; padding: 16px 24px; }
+    .content { padding: 24px; }
+    .footer { padding: 16px 24px; color: #6b7280; font-size: 12px; background: #f9fafb; }
+    .h1 { margin: 0 0 8px 0; font-size: 20px; }
+    .p { margin: 0 0 12px 0; line-height: 1.5; }
+    .summary { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 6px; padding: 12px 16px; margin: 16px 0; }
+    .summary-item { display: flex; justify-content: space-between; margin: 6px 0; }
+    .strong { font-weight: 600; }
+    .divider { height: 1px; background: #e5e7eb; margin: 16px 0; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1 class="h1">Payment Confirmation</h1>
+    </div>
+    <div class="content">
+      <p class="p">Hi {{customerName}},</p>
+      <p class="p">Thank you! Your payment has been received successfully for your order.</p>
+
+      <div class="summary">
+        <div class="summary-item">
+          <span class="strong">Order Number</span>
+          <span>#{{orderNumber}}</span>
+        </div>
+        <div class="summary-item">
+          <span class="strong">Amount Paid</span>
+          <span>{{amount}}</span>
+        </div>
+        <div class="summary-item">
+          <span class="strong">Payment Method</span>
+          <span>{{paymentMethod}}</span>
+        </div>
+      </div>
+
+      <p class="p">You will receive another email with your order details and shipping information. You can also view your order anytime by logging into your account.</p>
+
+      <div class="divider"></div>
+      <p class="p">If you have any questions, reply to this email and our support team will help you.</p>
+      <p class="p">— The Store Team</p>
+    </div>
+    <div class="footer">
+      <p class="p">This email was sent automatically. Please do not share sensitive information by email.</p>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="120" height="120" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background Circle -->
+  <circle cx="60" cy="60" r="55" fill="#f8f9fa" stroke="#e74c3c" stroke-width="2"/>
+  
+  <!-- Lock with Keyhole -->
+  <rect x="45" y="50" width="30" height="25" rx="3" fill="#e74c3c"/>
+  <rect x="50" y="40" width="20" height="15" rx="2" fill="#e74c3c"/>
+  <circle cx="60" cy="60" r="5" fill="white"/>
+  <rect x="58" y="60" width="4" height="8" fill="white"/>
+  
+  <!-- Text -->
+  <text x="60" y="95" text-anchor="middle" font-family="Arial" font-size="12" fill="#2c3e50">SECURE SHOPPING</text>
+</svg> 

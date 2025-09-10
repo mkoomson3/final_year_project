@@ -1,0 +1,242 @@
+[
+  {
+    "id": "men-1",
+    "name": "Blue Cotton Shirt",
+    "price": 80.99,
+    "category": "men",
+    "image": "/images/1_men.avif",
+    "description": "Soft breathable cotton, perfect for summer."
+  },
+  {
+    "id": "women-1",
+    "name": "Red special Dress",
+    "price": 89.99,
+    "category": "women",
+    "image": "/images/1_women.avif",
+    "description": "Elegant evening wear for special occasions."
+  },
+  {
+    "id": "men-2",
+    "name": "Wedding Dress",
+    "price": 90.99,
+    "category": "men",
+    "image": "/images/2males.webp",
+    "description": "Soft breathable dress, perfect for wedding."
+  },
+  {
+    "id": "women-2",
+    "name": "White gown",
+    "price": 89.99,
+    "category": "women",
+    "image": "/images/2female.jpg",
+    "description": "Elegant wear for wedding."
+  },
+  {
+    "id": "men-3",
+    "name": "Official Black Combo",
+    "price": 85.99,
+    "category": "men",
+    "image": "/images/2fmale.jpg",
+    "description": "Elegant evening wear for funeral."
+  },
+  {
+    "id": "women-3",
+    "name": "Black Long Dress",
+    "price": 89.99,
+    "category": "women",
+    "image": "/images/2ffemale.webp",
+    "description": "Elegant evening wear for funeral."
+  },
+  {
+    "id": "men-4",
+    "name": "Special wear",
+    "price": 88.99,
+    "category": "men",
+    "image": "/images/2_men.avif",
+    "description": "Soft breathable wear, perfect for any occasion."
+  },
+  {
+    "id": "women-4",
+    "name": "Special wear",
+    "price": 89.99,
+    "category": "women",
+    "image": "/images/2_women.avif",
+    "description": "Elegant evening wear for special occasions."
+  },
+  {
+    "id": "men-5",
+    "name": "White special",
+    "price": 49.99,
+    "category": "men",
+    "image": "/images/3_men.avif",
+    "description": "Soft breathable wear, perfect for special occasions."
+  },
+  {
+    "id": "women-5",
+    "name": "Summer Dress",
+    "price": 89.99,
+    "category": "women",
+    "image": "/images/3_women.avif",
+    "description": "Elegant wear for summer."
+  },
+  {
+    "id": "men-6",
+    "name": "Black Official",
+    "price": 100,
+    "category": "men",
+    "image": "/images/1fmale.webp",
+    "description": "Elegant wear for funeral."
+  },
+  {
+    "id": "women-6",
+    "name": "White gown",
+    "price": 89.99,
+    "category": "women",
+    "image": "/images/1female.webp",
+    "description": "Elegant wear for wedding."
+  },
+  {
+    "id": "men-7",
+    "name": "Brown Combo",
+    "price": 96.99,
+    "category": "men",
+    "image": "/images/4_men.avif",
+    "description": "Elegant wear for special occasions."
+  },
+  {
+    "id": "women-7",
+    "name": "Summer Dress",
+    "price": 89.99,
+    "category": "women",
+    "image": "/images/4_women.avif",
+    "description": "Elegant wear for summer."
+  },
+  {
+    "id": "men-8",
+    "name": "Special Combo",
+    "price": 80.99,
+    "category": "men",
+    "image": "/images/5_men.avif",
+    "description": "Soft breathable wear, perfect for special occasions."
+  },
+  {
+    "id": "women-8",
+    "name": "White Cotton Top",
+    "price": 89.99,
+    "category": "women",
+    "image": "/images/5_women.avif",
+    "description": "Soft breathable cotton, perfect for summer."
+  },
+  {
+    "id": "men-9",
+    "name": "Special Combo",
+    "price": 94.99,
+    "category": "men",
+    "image": "/images/4fmales.jpg",
+    "description": "Elegant wear for funeral."
+  },
+  {
+    "id": "women-9",
+    "name": "Black Styler",
+    "price": 89.99,
+    "category": "women",
+    "image": "/images/4ffemale.webp",
+    "description": "Elegant wear for special occasions."
+  },
+  {
+    "id": "men-10",
+    "name": "Official Combo",
+    "price": 80.99,
+    "category": "men",
+    "image": "/images/3males.webp",
+    "description": "Elegant wear for special occasions."
+  },
+  {
+    "id": "women-10",
+    "name": "White special gown",
+    "price": 89.99,
+    "category": "women",
+    "image": "/images/3female.jpg",
+    "description": "Elegant wear for wedding."
+  },
+  {
+    "id": "men-11",
+    "name": "Official Combo",
+    "price": 90.99,
+    "category": "men",
+    "image": "/images/5males.webp",
+    "description": "Soft breathable cotton, perfect for summer."
+  },
+  {
+    "id": "women-11",
+    "name": "Official Dress",
+    "price": 89.99,
+    "category": "women",
+    "image": "/images/5ffemale.webp",
+    "description": "Elegant wear for special occasions."
+  },
+  {
+    "id": "men-12",
+    "name": "Casual Blue Shirt",
+    "price": 112.99,
+    "category": "men",
+    "image": "/images/6smen.webp",
+    "description": "Comfortable cotton blend for everyday wear."
+  },
+  {
+    "id": "women-12",
+    "name": "White Gown",
+    "price": 92.99,
+    "category": "women",
+    "image": "/images/5female.jpg",
+    "description": "Perfect for wedding and special events."
+  },
+  {
+    "id": "men-13",
+    "name": "Classic Cotton Shirt",
+    "price": 55.99,
+    "category": "men",
+    "image": "/images/7_men.avif",
+    "description": "Timeless design with modern comfort."
+  },
+  {
+    "id": "women-13",
+    "name": "Crimson wedding Gown",
+    "price": 95.99,
+    "category": "women",
+    "image": "/images/4female.webp",
+    "description": "Sophisticated style for elegant occasions."
+  },
+  {
+    "id": "men-14",
+    "name": "Premium wedding Combo",
+    "price": 100.99,
+    "category": "men",
+    "image": "/images/4males.webp",
+    "description": "High-quality fabric with superior comfort."
+  },
+  {
+    "id": "women-14",
+    "name": "Black Official Dress",
+    "price": 98.99,
+    "category": "women",
+    "image": "/images/6ffemales.jpg",
+    "description": "Luxurious fabric with stunning silhouette."
+  },
+  {
+    "id": "men-15",
+    "name": "Comfort Black Combo",
+    "price":90.99,
+    "category": "men",
+    "image": "/images/3fmale.jpg",
+    "description": "Relaxed fit for maximum comfort."
+  },
+  {
+    "id": "women-15",
+    "name": "Scarlet Evening Dress",
+    "price": 85.99,
+    "category": "women",
+    "image": "/images/6_women.avif",
+    "description": "Affordable elegance for special moments."
+  }
+]

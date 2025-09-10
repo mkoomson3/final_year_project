@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="120" height="120" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background Circle -->
+  <circle cx="60" cy="60" r="55" fill="#f8f9fa" stroke="#3498db" stroke-width="2"/>
+  
+  <!-- Lock Icon -->
+  <rect x="45" y="50" width="30" height="25" rx="3" fill="#3498db"/>
+  <rect x="50" y="40" width="20" height="15" rx="2" fill="#3498db"/>
+  
+  <!-- Checkmark -->
+  <path d="M55 65 L65 75 L75 55" stroke="white" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  
+  <!-- Text -->
+  <text x="60" y="95" text-anchor="middle" font-family="Arial" font-size="12" fill="#2c3e50">SSL SECURE</text>
+</svg> 
