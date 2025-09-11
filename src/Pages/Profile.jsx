@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { Link } from 'react-router-dom';
 import { FaShoppingCart, FaTrash, FaUser, FaHeart, FaHistory, FaCog, FaEdit, FaSave, FaTimes } from 'react-icons/fa';
@@ -44,7 +44,7 @@ const Profile = () => {
   }, [user]);
 
   // Fetch user orders
-  const fetchOrders = async () => {
+  const fetchOrders = useCallback(async () => {
     setLoadingOrders(true);
     try {
       const response = await axios.get(
@@ -65,14 +65,14 @@ const Profile = () => {
     } finally {
       setLoadingOrders(false);
     }
-  };
+  }, [user?.token]);
 
   // Fetch orders when orders tab is active
   React.useEffect(() => {
     if (activeTab === 'orders' && user?.token) {
       fetchOrders();
     }
-  }, [activeTab, user?.token]);
+  }, [activeTab, user?.token, fetchOrders]);
 
   // Debug logging
   console.log('Profile component rendered:', { user, savedItems, activeTab });
