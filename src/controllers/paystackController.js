@@ -42,6 +42,7 @@ const initializePaystackPayment = async (req, res) => {
       payment_status: 'pending',
       payment_method: 'paystack',
       payment_reference: reference,
+      tracking_number: `TRK${Date.now()}`,
       // Shipping address from billing info
       shipping_name: `${billingInfo.firstName} ${billingInfo.lastName}`,
       shipping_email: billingInfo.email,
