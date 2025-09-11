@@ -71,12 +71,12 @@ const generateTryOn = async (req, res) => {
 
     // Make request to try-on API
     const tryOnResponse = await axios.post(
-      'https://api.tryon.huhu.ai/v1/requests',
+      'https://api-service.huhu.ai/tryon/v1',
       formData,
       {
         headers: {
           ...formData.getHeaders(),
-          'Authorization': `Bearer ${process.env.TRYON_API_KEY}`
+          'x-api-key': process.env.HUHU_AI_API_KEY
         },
         timeout: 30000 // 30 seconds timeout
       }
@@ -134,10 +134,10 @@ const getTryOnStatus = async (req, res) => {
 
     // Check job status with try-on API
     const statusResponse = await axios.get(
-      `https://api.tryon.huhu.ai/v1/requests/${jobId}`,
+      `https://api-service.huhu.ai/requests/v1?job_id=${jobId}`,
       {
         headers: {
-          'Authorization': `Bearer ${process.env.TRYON_API_KEY}`
+          'x-api-key': process.env.HUHU_AI_API_KEY
         },
         timeout: 10000 // 10 seconds timeout
       }
@@ -169,17 +169,92 @@ const getTryOnStatus = async (req, res) => {
   }
 };
 
+// @desc    Generate virtual try-on with URLs
+// @route   POST /api/tryon/generate-url
+// @access  Public
+const generateTryOnURL = async (req, res) => {
+  try {
+    const {
+      image_garment_url,
+      image_model_url,
+      garment_type = 'Top'
+    } = req.body;
+
+    if (!image_garment_url || !image_model_url) {
+      return res.status(400).json({
+        success: false,
+        message: 'Both garment and model image URLs are required'
+      });
+    }
+
+    // Make request to try-on API with URLs
+    const tryOnResponse = await axios.post(
+      'https://api-service.huhu.ai/tryon/v1',
+      {
+        image_garment_url,
+        image_model_url,
+        garment_type
+      },
+      {
+        headers: {
+          'Content-Type': 'application/json',
+          'x-api-key': process.env.HUHU_AI_API_KEY
+        },
+        timeout: 30000 // 30 seconds timeout
+      }
+    );
+
+    res.json({
+      success: true,
+      job_id: tryOnResponse.data.job_id,
+      status: tryOnResponse.data.status || 'processing',
+      message: 'Virtual try-on initiated successfully'
+    });
+
+  } catch (error) {
+    console.error('Virtual try-on URL error:', error);
+    
+    if (error.response?.status === 401) {
+      return res.status(401).json({
+        success: false,
+        message: 'Invalid API key for virtual try-on service'
+      });
+    }
+    
+    if (error.response?.status === 429) {
+      return res.status(429).json({
+        success: false,
+        message: 'Rate limit exceeded. Please try again later.'
+      });
+    }
+
+    res.status(500).json({
+      success: false,
+      message: 'Failed to generate virtual try-on',
+      error: error.response?.data?.message || error.message
+    });
+  }
+};
+
 // @desc    Test try-on API connection
 // @route   GET /api/tryon/test
 // @access  Public
 const testTryOnAPI = async (req, res) => {
   try {
-    // Simple test to check if API key is valid
-    const testResponse = await axios.get(
-      'https://api.tryon.huhu.ai/v1/credits',
+    // Test API key validity by making a simple request
+    const testData = {
+      image_garment_url: 'https://example.com/test.jpg',
+      image_model_url: 'https://example.com/test2.jpg',
+      garment_type: 'Top'
+    };
+
+    const testResponse = await axios.post(
+      'https://api-service.huhu.ai/tryon/v1',
+      testData,
       {
         headers: {
-          'Authorization': `Bearer ${process.env.TRYON_API_KEY}`
+          'Content-Type': 'application/json',
+          'x-api-key': process.env.HUHU_AI_API_KEY
         },
         timeout: 10000
       }
@@ -187,12 +262,31 @@ const testTryOnAPI = async (req, res) => {
 
     res.json({
       success: true,
-      message: 'Try-on API connection successful',
-      credits: testResponse.data.remaining_credits || 'Unknown'
+      message: 'Try-on API key is valid',
+      response: testResponse.data
     });
 
   } catch (error) {
     console.error('Try-on API test error:', error);
+    
+    // Check if it's an authentication error vs other errors
+    if (error.response?.status === 401 || error.response?.status === 403) {
+      return res.status(401).json({
+        success: false,
+        message: 'Invalid API key for huhu.ai service',
+        error: error.response?.data
+      });
+    }
+
+    // For other errors (like invalid URLs), the API key is probably valid
+    if (error.response?.status === 400) {
+      return res.json({
+        success: true,
+        message: 'API key is valid (test URLs caused expected error)',
+        api_response: error.response?.data
+      });
+    }
+
     res.status(500).json({
       success: false,
       message: 'Try-on API connection failed',
@@ -203,6 +297,7 @@ const testTryOnAPI = async (req, res) => {
 
 module.exports = {
   generateTryOn: [upload.single('image_model_file'), generateTryOn],
+  generateTryOnURL,
   getTryOnStatus,
   testTryOnAPI,
 };
