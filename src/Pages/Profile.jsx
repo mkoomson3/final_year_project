@@ -43,6 +43,37 @@ const Profile = () => {
     }
   }, [user]);
 
+  // Fetch user orders
+  const fetchOrders = async () => {
+    setLoadingOrders(true);
+    try {
+      const response = await axios.get(
+        `${API_URL}/orders/myorders`,
+        {
+          headers: {
+            Authorization: `Bearer ${user?.token}`,
+          }
+        }
+      );
+
+      if (response.data) {
+        setOrders(response.data.orders || response.data);
+      }
+    } catch (error) {
+      console.error('Error fetching orders:', error);
+      toast.error('Failed to load orders');
+    } finally {
+      setLoadingOrders(false);
+    }
+  };
+
+  // Fetch orders when orders tab is active
+  React.useEffect(() => {
+    if (activeTab === 'orders' && user?.token) {
+      fetchOrders();
+    }
+  }, [activeTab, user?.token]);
+
   // Debug logging
   console.log('Profile component rendered:', { user, savedItems, activeTab });
   console.log('User object details:', {
@@ -99,37 +130,6 @@ const Profile = () => {
       </div>
     );
   }
-
-  // Fetch user orders
-  const fetchOrders = async () => {
-    setLoadingOrders(true);
-    try {
-      const response = await axios.get(
-        `${API_URL}/orders/myorders`,
-        {
-          headers: {
-            Authorization: `Bearer ${user?.token}`,
-          }
-        }
-      );
-
-      if (response.data) {
-        setOrders(response.data.orders || response.data);
-      }
-    } catch (error) {
-      console.error('Error fetching orders:', error);
-      toast.error('Failed to load orders');
-    } finally {
-      setLoadingOrders(false);
-    }
-  };
-
-  // Fetch orders when orders tab is active
-  React.useEffect(() => {
-    if (activeTab === 'orders' && user?.token) {
-      fetchOrders();
-    }
-  }, [activeTab, user?.token]);
 
   const handleUpdateProfile = async () => {
     setIsLoading(true);
