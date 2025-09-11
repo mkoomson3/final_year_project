@@ -1,4 +1,5 @@
 import React, { createContext, useState, useEffect } from 'react';
+import { API_URL } from '../config.js';
 
 export const ShopContext = createContext(null);
 
@@ -8,7 +9,7 @@ const ShopContextProvider = (props) => {
 
     useEffect(() => {
         // Fetch from your backend API
-        fetch('http://localhost:5000/api/products') // Update with your backend port if different
+        fetch(`${API_URL}/products`) // Using centralized API config
             .then(res => res.json())
             .then(data => {
                 setProducts(data);

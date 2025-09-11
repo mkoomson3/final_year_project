@@ -30,7 +30,7 @@ const orderSchema = new mongoose.Schema({
   paymentMethod: {
     type: String,
     required: true,
-    enum: ['paypal', 'bank', 'momo']
+    enum: ['paystack', 'bank', 'momo']
   },
   paymentResult: {
     id: { type: String },

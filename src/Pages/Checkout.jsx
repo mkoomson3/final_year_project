@@ -1,11 +1,11 @@
-import React, { useState } from 'react';
-import axios from 'axios';
+import React, { useState, useEffect } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
-import { PayPalScriptProvider } from '@paypal/react-paypal-js';
 import { clearCart } from '../store/slices/cartSlice';
-import PayPalButton from '../Components/PayPalButton';
-import { PAYPAL_CLIENT_ID } from '../config';
+import PaystackPop from '@paystack/inline-js';
+import { API_URL, PAYSTACK_PUBLIC_KEY } from '../config';
+import axios from 'axios';
+import { toast } from 'react-toastify';
 import './Checkout.css';
 
 const Checkout = () => {
@@ -14,14 +14,6 @@ const Checkout = () => {
   const { items: cartItems } = useSelector(state => state.cart);
   const { user } = useSelector(state => state.auth);
 
-  const [selectedPayment, setSelectedPayment] = useState('paypal');
-  const [paymentData, setPaymentData] = useState({
-    bankName: '',
-    accountNumber: '',
-    accountName: '',
-    momoPhone: '',
-    momoNetwork: ''
-  });
   const [shippingData, setShippingData] = useState({
     fullName: user?.name || '',
     phoneNumber: '',
@@ -34,15 +26,13 @@ const Checkout = () => {
 
   const total = cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
-  const validatePaymentData = () => {
-    if (selectedPayment === 'bank') {
-      return paymentData.bankName && paymentData.accountNumber && paymentData.accountName;
-    }
-    if (selectedPayment === 'momo') {
-      return paymentData.momoPhone && paymentData.momoNetwork;
-    }
-    return true;
-  };
+  // Debug effect to log cart state
+  useEffect(() => {
+    console.log('🛒 Checkout Debug:');
+    console.log('Cart items:', cartItems);
+    console.log('Total:', total);
+    console.log('User:', user);
+  }, [cartItems, total, user]);
 
   const validateShippingData = () => {
     // Check if all required fields are filled
@@ -67,112 +57,216 @@ const Checkout = () => {
     return true;
   };
 
-  const handlePayPalSuccess = (paymentData) => {
-    dispatch(clearCart());
-    navigate('/order-confirmation', {
-      state: {
-        orderId: paymentData.orderId,
-        paymentMethod: 'paypal',
-        paymentDetails: paymentData
+  const initializePayment = async () => {
+    try {
+      setIsLoading(true);
+
+      // Debug logging
+      console.log('🔍 Payment initialization debug:');
+      console.log('Total:', total);
+      console.log('User email:', user?.email);
+      console.log('Cart items:', cartItems);
+      console.log('User object:', user);
+
+      // Validate required data with specific error messages
+      if (!user) {
+        throw new Error('Please log in to complete your purchase');
       }
-    });
+      
+      if (!user.email) {
+        throw new Error('Your account is missing an email address. Please update your profile.');
+      }
+      
+      if (!cartItems || cartItems.length === 0) {
+        throw new Error('Your cart is empty. Please add items before checkout.');
+      }
+      
+      if (!total || total <= 0) {
+        throw new Error('Invalid cart total. Please refresh and try again.');
+      }
+
+      const billingInfo = {
+        firstName: shippingData.fullName.split(' ')[0] || '',
+        lastName: shippingData.fullName.split(' ').slice(1).join(' ') || '',
+        email: user.email, // Use authenticated user's email
+        phone: shippingData.phoneNumber,
+        address: shippingData.address,
+        city: shippingData.city,
+        state: shippingData.region,
+        country: 'Ghana'
+      };
+
+      console.log('📧 Using user email for payment:', user.email);
+
+      // Initialize payment on backend using user's profile email
+      const response = await axios.post(
+        `${API_URL}/payments/initialize`,
+        {
+          email: user.email, // Use authenticated user's email from profile
+          amount: total,
+          items: cartItems,
+          billingInfo
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${user?.token}`,
+            'Content-Type': 'application/json'
+          }
+        }
+      );
+
+      if (!response.data.success) {
+        throw new Error(response.data.message || 'Payment initialization failed');
+      }
+
+      const { access_code, reference, orderId } = response.data;
+
+      // Create Paystack popup
+      const popup = new PaystackPop();
+      
+      // Resume transaction with access code
+      popup.resumeTransaction(access_code, {
+        onSuccess: async (transaction) => {
+          console.log('✅ Payment successful:', transaction);
+          
+          // Verify payment on backend
+          try {
+            const verifyResponse = await axios.get(
+              `${API_URL}/payments/verify/${reference}`,
+              {
+                headers: {
+                  Authorization: `Bearer ${user?.token}`,
+                }
+              }
+            );
+            
+            if (verifyResponse.data.success) {
+              toast.success('Payment completed successfully!');
+              dispatch(clearCart());
+              navigate('/payment/success', {
+                state: {
+                  orderId: verifyResponse.data.order.id,
+                  paymentMethod: 'paystack',
+                  paymentDetails: verifyResponse.data
+                }
+              });
+            } else {
+              throw new Error('Payment verification failed');
+            }
+          } catch (verifyError) {
+            console.error('❌ Payment verification error:', verifyError);
+            toast.error('Payment verification failed. Please contact support.');
+          }
+        },
+        onCancel: () => {
+          console.log('❌ Payment cancelled');
+          toast.info('Payment cancelled');
+          setIsLoading(false);
+        },
+        onError: (error) => {
+          console.error('❌ Payment error:', error);
+          toast.error('Payment failed. Please try again.');
+          setIsLoading(false);
+        }
+      });
+
+    } catch (error) {
+      console.error('❌ Payment initialization error:', error);
+      toast.error(error.response?.data?.message || error.message || 'Payment initialization failed');
+      setIsLoading(false);
+    }
   };
 
-  const handlePayPalError = (error) => {
-    console.error('PayPal payment failed:', error);
-    alert('PayPal payment failed. Please try again.');
-    setIsLoading(false);
-  };
-
-  const handleCheckout = async () => {
+  const handlePlaceOrder = async () => {
     if (!validateShippingData()) {
       alert('Please complete all required shipping information.');
       return;
     }
-    
-    if (!validatePaymentData()) {
-      alert('Please complete all required payment fields.');
-      return;
-    }
 
-    // Check if user is logged in
+    // Check if user is logged in and has valid email
     if (!user || !user.token) {
       alert('Please log in to complete your purchase.');
       navigate('/login');
       return;
     }
 
-    setIsLoading(true);
-    try {
-      let response;
-
-      if (selectedPayment === 'bank') {
-        alert('Please send the money to the provided account and click OK.');
-        response = await axios.post('/api/payments/bank/initiate', {
-          items: cartItems,
-          amount: total,
-          bankName: paymentData.bankName,
-          accountNumber: paymentData.accountNumber,
-          accountName: paymentData.accountName,
-          shippingAddress: shippingData
-        }, {
-          headers: { Authorization: `Bearer ${user.token}` }
-        });
-
-      } else if (selectedPayment === 'momo') {
-        response = await axios.post('/api/payments/momo/initiate', {
-          items: cartItems,
-          amount: total,
-          phoneNumber: paymentData.momoPhone,
-          network: paymentData.momoNetwork,
-          shippingAddress: shippingData
-        }, {
-          headers: { Authorization: `Bearer ${user.token}` }
-        });
-        
-        // Only show success message if API call succeeds
-        if (response.data.status === 'pending' || response.data.reference) {
-          alert('You will receive a prompt on your phone shortly. Enter your MoMo PIN to approve the transaction.');
-        }
-      }
-
-      if (response) {
-        dispatch(clearCart());
-        navigate('/order-confirmation', {
-          state: {
-            orderId: response.data.orderId,
-            paymentMethod: selectedPayment,
-            paymentDetails: response.data
-          }
-        });
-      }
-
-    } catch (error) {
-      console.error('Payment failed:', error);
-      console.error('Error details:', error.response?.data || error.message);
-      
-      // More specific error messages
-      let errorMessage = 'Error processing payment. Please try again.';
-      if (error.response?.status === 401) {
-        errorMessage = 'Authentication failed. Please log in again.';
-      } else if (error.response?.status === 400) {
-        errorMessage = error.response?.data?.message || 'Invalid payment details. Please check your information.';
-      } else if (error.response?.status === 500) {
-        errorMessage = 'Server error. Please try again or contact support.';
-      } else if (error.response?.data?.message) {
-        errorMessage = error.response.data.message;
-      }
-      
-      alert(errorMessage);
-    } finally {
-      setIsLoading(false);
+    if (!user.email) {
+      alert('Your account is missing an email address. Please update your profile before checkout.');
+      navigate('/profile');
+      return;
     }
+
+    if (!PAYSTACK_PUBLIC_KEY) {
+      alert('Payment service is not configured. Please contact support.');
+      return;
+    }
+
+    // Initialize payment directly
+    await initializePayment();
   };
+
+  // Early authentication check
+  if (!user) {
+    return (
+      <div className="checkout-container">
+        <div className="checkout-inner">
+          <h2>Authentication Required</h2>
+          <p>Please log in to access the checkout page.</p>
+          <button onClick={() => navigate('/login')} className="checkout-btn">
+            Go to Login
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (!user.email) {
+    return (
+      <div className="checkout-container">
+        <div className="checkout-inner">
+          <h2>Profile Incomplete</h2>
+          <p>Your account is missing an email address. Please update your profile before checkout.</p>
+          <button onClick={() => navigate('/profile')} className="checkout-btn">
+            Update Profile
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (!cartItems || cartItems.length === 0) {
+    return (
+      <div className="checkout-container">
+        <div className="checkout-inner">
+          <h2>Empty Cart</h2>
+          <p>Your cart is empty. Please add some items before checkout.</p>
+          <button onClick={() => navigate('/shop')} className="checkout-btn">
+            Continue Shopping
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="checkout-container">
       <div className="checkout-inner">
         <h2>Secure Checkout</h2>
+
+        {/* User Information Section */}
+        <div className="user-info-section">
+          <h3>Account Information</h3>
+          <div className="user-details">
+            <div className="user-detail">
+              <span className="label">Email:</span>
+              <span className="value">{user?.email}</span>
+            </div>
+            <div className="user-detail">
+              <span className="label">Name:</span>
+              <span className="value">{user?.name}</span>
+            </div>
+          </div>
+        </div>
 
         {/* Shipping Information Section */}
         <div className="shipping-section">
@@ -292,162 +386,30 @@ const Checkout = () => {
           </div>
         </div>
 
-        <div className="payment-method-section">
-          <label>Select Payment Method:</label>
-          <select
-            value={selectedPayment}
-            onChange={(e) => setSelectedPayment(e.target.value)}
-          >
-            <option value="paypal">💳 PayPal</option>
-            <option value="bank">🏦 Bank Transfer</option>
-            <option value="momo">📱 Mobile Money</option>
-          </select>
+        {/* Order Summary */}
+        <div className="order-summary-section">
+          <h3>Order Summary</h3>
+          <div className="order-items">
+            {cartItems.map((item, index) => (
+              <div key={index} className="order-item">
+                <span>{item.name} x {item.quantity}</span>
+                <span>GH₵ {(item.price * item.quantity).toFixed(2)}</span>
+              </div>
+            ))}
+          </div>
+          <div className="order-total">
+            <strong>Total: GH₵ {total.toFixed(2)}</strong>
+          </div>
         </div>
 
-        {selectedPayment === 'bank' && (
-          <div className="payment-details-section bank-details">
-            <h3>Bank Transfer Details</h3>
-            
-            <div className="form-field">
-              <label>Bank Name</label>
-              <select
-                value={paymentData.bankName}
-                onChange={(e) => setPaymentData({ ...paymentData, bankName: e.target.value })}
-              >
-                <option value="">Select your bank</option>
-                <option value="GCB Bank">GCB Bank</option>
-                <option value="Ecobank Ghana">Ecobank Ghana</option>
-                <option value="Standard Chartered Bank">Standard Chartered Bank</option>
-                <option value="Barclays Bank">Barclays Bank</option>
-                <option value="CAL Bank">CAL Bank</option>
-                <option value="UMB Bank">UMB Bank</option>
-                <option value="ADB Bank">ADB Bank</option>
-                <option value="Fidelity Bank">Fidelity Bank</option>
-                <option value="Republic Bank">Republic Bank</option>
-                <option value="Access Bank">Access Bank</option>
-                <option value="GT Bank">GT Bank</option>
-                <option value="Zenith Bank">Zenith Bank</option>
-                <option value="Stanbic Bank">Stanbic Bank</option>
-                <option value="Prudential Bank">Prudential Bank</option>
-                <option value="First National Bank">First National Bank</option>
-                <option value="Societe Generale Ghana">Societe Generale Ghana</option>
-                <option value="Universal Merchant Bank">Universal Merchant Bank</option>
-              </select>
-            </div>
-
-            <div className="form-field">
-              <label>Account Number</label>
-              <input
-                type="text"
-                value={paymentData.accountNumber}
-                onChange={(e) => setPaymentData({ ...paymentData, accountNumber: e.target.value.replace(/\D/g, '') })}
-                placeholder="1234567890123456"
-                maxLength="16"
-              />
-              <div className="field-hint">10-16 digits only</div>
-            </div>
-
-            <div className="form-field">
-              <label>Account Holder Name</label>
-              <input
-                type="text"
-                value={paymentData.accountName}
-                onChange={(e) => setPaymentData({ ...paymentData, accountName: e.target.value })}
-                placeholder="John Doe"
-              />
-            </div>
-
-            <div className="info-box">
-              <p><strong>How it works:</strong></p>
-              <ul>
-                <li>After placing your order, you'll receive our bank details</li>
-                <li>Transfer the exact amount using the provided reference</li>
-                <li>Payment verification takes 2-4 hours during business hours</li>
-                <li>You'll receive confirmation once payment is verified</li>
-              </ul>
-            </div>
-          </div>
-        )}
-
-        {selectedPayment === 'momo' && (
-          <div className="payment-details-section momo-details">
-            <h3>Mobile Money Payment</h3>
-            
-            <div className="form-field">
-              <label>Mobile Money Number</label>
-              <input
-                type="tel"
-                value={paymentData.momoPhone}
-                onChange={(e) => {
-                  const value = e.target.value.replace(/\D/g, '');
-                  setPaymentData({ ...paymentData, momoPhone: value });
-                }}
-                placeholder="0241234567 or +233241234567"
-                maxLength="13"
-              />
-              <div className="field-hint">Format: 0XXXXXXXXX or +233XXXXXXXXX</div>
-            </div>
-
-            <div className="form-field">
-              <label>Network Provider</label>
-              <select
-                value={paymentData.momoNetwork}
-                onChange={(e) => setPaymentData({ ...paymentData, momoNetwork: e.target.value })}
-              >
-                <option value="">Select Network</option>
-                <option value="MTN">📱 MTN Mobile Money</option>
-                <option value="Vodafone">📱 Vodafone Cash</option>
-                <option value="AirtelTigo">📱 AirtelTigo Money</option>
-              </select>
-            </div>
-
-            <div className="info-box">
-              <p><strong>How it works:</strong></p>
-              <ul>
-                <li>You'll receive a payment prompt on your phone</li>
-                <li>Enter your Mobile Money PIN to approve</li>
-                <li>Payment expires in 10 minutes</li>
-                <li>Ensure you have sufficient balance</li>
-              </ul>
-            </div>
-          </div>
-        )}
-
-        {selectedPayment === 'paypal' && PAYPAL_CLIENT_ID && (
-          <div className="payment-details-section paypal-section">
-            <h3>PayPal Payment</h3>
-            <PayPalScriptProvider options={{
-              "client-id": PAYPAL_CLIENT_ID,
-              currency: "USD"
-            }}>
-              <PayPalButton
-                cartItems={cartItems}
-                total={total}
-                onSuccess={handlePayPalSuccess}
-                onError={handlePayPalError}
-              />
-            </PayPalScriptProvider>
-          </div>
-        )}
-
-        {selectedPayment === 'paypal' && !PAYPAL_CLIENT_ID && (
-          <div className="payment-details-section paypal-warning">
-            <h3>PayPal Configuration Required</h3>
-            <div className="info-box">
-              <p>PayPal is not configured. Please add REACT_APP_PAYPAL_CLIENT_ID to your environment variables.</p>
-            </div>
-          </div>
-        )}
-
-        {selectedPayment !== 'paypal' && (
-          <button
-            onClick={handleCheckout}
-            disabled={isLoading}
-            className="checkout-btn"
-          >
-            {isLoading ? '⏳ Processing...' : '🛒 Place Order'}
-          </button>
-        )}
+        {/* Place Order Button */}
+        <button
+          onClick={handlePlaceOrder}
+          disabled={isLoading}
+          className="checkout-btn"
+        >
+          {isLoading ? '⏳ Processing...' : '🛒 Place Order'}
+        </button>
       </div>
     </div>
   );

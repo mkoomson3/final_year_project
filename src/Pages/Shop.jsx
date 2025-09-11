@@ -9,9 +9,13 @@ const Shop = () => {
   const [products, setProducts] = useState([]);
 
   useEffect(() => {
-    fetch('/data/products.json')
+    fetch('/api/products')
       .then((res) => res.json())
-      .then((data) => setProducts(data))
+      .then((data) => {
+        // Handle both paginated and direct array responses
+        const productList = data.products || data;
+        setProducts(productList);
+      })
       .catch((err) => console.error('Error loading products:', err));
   }, []);
 
@@ -38,7 +42,13 @@ const Shop = () => {
       <div className="category-grid">
         {categoryProducts.map((product) => (
           <div className="category-card" key={product.id}>
-            <img src={product.image} alt={product.name} />
+            <img 
+              src={product.image_url || product.images?.[0] || '/images/placeholder.svg'} 
+              alt={product.name} 
+              onError={(e) => {
+                e.target.src = '/images/placeholder.svg';
+              }}
+            />
             <div className="category-overlay">
               <h3>{product.name}</h3>
               <Link to={`/category/${category}`} className="shop-btn">Shop</Link>

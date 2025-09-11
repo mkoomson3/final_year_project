@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
+import { API_URL } from '../config.js';
 import './PaymentStatus.css';
 
 const PaymentStatus = ({ orderId, paymentMethod, reference, onStatusUpdate }) => {
@@ -50,7 +51,7 @@ const PaymentStatus = ({ orderId, paymentMethod, reference, onStatusUpdate }) =>
       
       // Test server connectivity first
       try {
-        const healthCheck = await axios.get('http://localhost:5000/api/health');
+        const healthCheck = await axios.get(`${API_URL}/health`);
         console.log('✅ Server health:', healthCheck.data);
       } catch (healthError) {
         console.error('❌ Server not accessible:', healthError.message);
@@ -58,7 +59,7 @@ const PaymentStatus = ({ orderId, paymentMethod, reference, onStatusUpdate }) =>
         return;
       }
       
-      const testResponse = await axios.get(`http://localhost:5000/api/test/verify/${reference}`);
+      const testResponse = await axios.get(`${API_URL}/test/verify/${reference}`);
       console.log('📊 Test verification response:', testResponse.data);
       
       if (testResponse.data.status === 'success' && testResponse.data.data?.status === 'successful') {

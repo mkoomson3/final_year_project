@@ -23,14 +23,13 @@ const Product = () => {
     const fetchProduct = async () => {
       if (!location.state?.item) {
         try {
-          const res = await fetch('/data/products.json');
-          const data = await res.json();
-          const found = data.find(p => p._id?.toString() === id.toString());
-          if (!found) {
-            navigate('/shop');
-            return;
+          // Fetch from API instead of static JSON
+          const res = await fetch(`/api/products/${id}`);
+          if (!res.ok) {
+            throw new Error('Product not found');
           }
-          setItem(found);
+          const product = await res.json();
+          setItem(product);
         } catch (error) {
           console.error('Error fetching product:', error);
           navigate('/shop');
@@ -64,9 +63,10 @@ const Product = () => {
     dispatch(addToCart({
       product: {
         _id: item._id || item.id,
+        id: item._id || item.id,
         name: item.name,
-        image: item.image,
-        dressImageUrl: item.image,
+        image: item.image_url || item.images?.[0] || item.image,
+        dressImageUrl: item.image_url || item.images?.[0] || item.image,
         price: item.price,
         category: item.category,
         description: item.description,
@@ -124,7 +124,13 @@ const Product = () => {
       <div className="product-details">
         <div className="product-gallery">
           <div className="main-image">
-            <img src={item.image} alt={item.name} />
+            <img 
+              src={item.image_url || item.images?.[0] || item.image || '/images/placeholder.svg'} 
+              alt={item.name} 
+              onError={(e) => {
+                e.target.src = '/images/placeholder.svg';
+              }}
+            />
           </div>
           <div className="image-actions">
             <button 

@@ -3,16 +3,19 @@ const express = require('express');
 const cors = require('cors');
 const dotenv = require('dotenv');
 const path = require('path');
-const connectDB = require('./config/db');
-const { errorHandler, notFound } = require('./middleware/errorMiddleware');
 
 // Load env variables ASAP
 dotenv.config();
 
+// Import after env is loaded
+const { testConnection } = require('./config/supabase');
+const { errorHandler, notFound } = require('./middleware/errorMiddleware');
+
 // ===== Env Validation =====
 const requiredEnvVars = [
   'JWT_SECRET',
-  'MONGODB_URI'
+  'SUPABASE_URL',
+  'SUPABASE_SERVICE_ROLE_KEY'
 ];
 
 const missingEnvVars = requiredEnvVars.filter((k) => !process.env[k]);
@@ -35,9 +38,6 @@ app.use(express.urlencoded({ extended: true, limit: '50mb' }));
 // CORS: allow local dev + optional CLIENT_URL
 const allowedOrigins = [
   'http://localhost:3000',
-  'http://0.0.0.0:3000',
-  'http://localhost:5000',
-  'http://0.0.0.0:5000',
 ].concat(process.env.CLIENT_URL ? [process.env.CLIENT_URL] : []);
 
 app.use(
@@ -55,15 +55,39 @@ app.options('*', cors());
 // ===== Static Assets =====
 app.use('/images', express.static(path.join(__dirname, 'public/images')));
 
+// ===== Root Route =====
+app.get('/', (req, res) => {
+  res.json({
+    message: 'Welcome to the Fashion E-commerce API',
+    version: '1.0.0',
+    status: 'running',
+    endpoints: {
+      health: '/api/health',
+      corsTest: '/api/cors-test',
+      users: '/api/users',
+      products: '/api/products',
+      orders: '/api/orders',
+      seller: '/api/seller',
+      admin: '/api/admin',
+      payments: '/api/payments',
+      ai: '/api/ai',
+      tryon: '/api/tryon'
+    },
+    timestamp: new Date().toISOString(),
+    environment: process.env.NODE_ENV || 'development'
+  });
+});
+
 // ===== Routes =====
 const userRoutes = require('./src/routes/userRoutes');
 const productRoutes = require('./src/routes/productRoutes');
 const orderRoutes = require('./src/routes/orderRoutes');
 const sellerRoutes = require('./src/routes/sellerRoutes');
 const adminRoutes = require('./src/routes/adminRoutes');
-const paymentRoutes = require('./src/routes/paymentRoutes');
+const paystackRoutes = require('./src/routes/paystackRoutes');
 const aiRoutes = require('./src/routes/aiRoutes');
 const tryOnRoutes = require('./src/routes/tryOnRoutes');
+const chatRoutes = require('./src/routes/chatRoutes');
 
 // Health check (handy for uptime pings / container orchestrators)
 app.get('/api/health', (req, res) =>
@@ -95,42 +119,17 @@ app.post('/api/test-payment', (req, res) => {
   });
 });
 
-// Test verification endpoint without auth
+// Test verification endpoint - removed Flutterwave
 app.get('/api/test/verify/:reference', async (req, res) => {
   try {
     const { reference } = req.params;
     console.log('🧪 Test verification for:', reference);
     
-    const https = require('https');
-    const options = {
-      hostname: 'api.flutterwave.com',
-      port: 443,
-      path: `/v3/transactions/verify_by_reference?tx_ref=${reference}`,
-      method: 'GET',
-      headers: {
-        Authorization: `Bearer ${process.env.FLUTTERWAVE_SECRET_KEY}`,
-        'Content-Type': 'application/json'
-      }
-    };
-    
-    const flutterwaveResponse = await new Promise((resolve, reject) => {
-      const req = https.request(options, (res) => {
-        let data = '';
-        res.on('data', chunk => data += chunk);
-        res.on('end', () => {
-          try {
-            resolve(JSON.parse(data));
-          } catch (e) {
-            reject(new Error(`Invalid JSON: ${data}`));
-          }
-        });
-      });
-      req.on('error', reject);
-      req.end();
+    res.json({
+      message: 'Test verification endpoint',
+      reference,
+      note: 'Use /api/payments/verify/:reference for actual Paystack verification'
     });
-    
-    console.log('📥 Test verification response:', flutterwaveResponse);
-    res.json(flutterwaveResponse);
     
   } catch (error) {
     console.error('❌ Test verification error:', error);
@@ -144,9 +143,10 @@ app.use('/api/products', productRoutes);
 app.use('/api/orders', orderRoutes);
 app.use('/api/seller', sellerRoutes);
 app.use('/api/admin', adminRoutes);
-app.use('/api/payments', paymentRoutes);
+app.use('/api/payments', paystackRoutes);
 app.use('/api/ai', aiRoutes);
 app.use('/api/tryon', tryOnRoutes);
+app.use('/api/chat', chatRoutes);
 
 // ===== Frontend (Production) =====
 if (process.env.NODE_ENV === 'production') {
@@ -162,12 +162,12 @@ app.use(notFound);
 app.use(errorHandler);
 
 // ===== Start Server After DB Connect =====
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 3001;
 let server;
 
 (async () => {
   try {
-    await connectDB(); // ensure DB is ready before listening
+    await testConnection(); // Test Supabase connection
     server = app.listen(PORT, () => {
       console.log(`🚀 Server running in ${process.env.NODE_ENV || 'development'} mode`);
       console.log(`🔗 Local:   http://localhost:${PORT}`);

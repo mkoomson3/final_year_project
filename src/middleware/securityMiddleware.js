@@ -136,7 +136,7 @@ const orderValidationRules = [
   body('paymentMethod')
     .trim()
     .notEmpty().withMessage('Payment method is required')
-    .isIn(['credit_card', 'paypal', 'stripe']).withMessage('Invalid payment method'),
+    .isIn(['paystack', 'bank', 'momo']).withMessage('Invalid payment method'),
   
   body('items')
     .isArray().withMessage('Order items must be an array')
@@ -166,10 +166,10 @@ const securityHeaders = helmet({
   contentSecurityPolicy: {
     directives: {
       defaultSrc: ["'self'"],
-      scriptSrc: ["'self'", "'unsafe-inline'", 'https://www.paypal.com'],
+      scriptSrc: ["'self'", "'unsafe-inline'", 'https://js.paystack.co'],
       styleSrc: ["'self'", "'unsafe-inline'"],
       imgSrc: ["'self'", 'data:', 'https:'],
-      connectSrc: ["'self'", 'https://api.paypal.com']
+      connectSrc: ["'self'", 'https://api.paystack.co']
     }
   },
   crossOriginEmbedderPolicy: true,

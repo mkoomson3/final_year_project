@@ -1,0 +1,9 @@
+<svg width="400" height="600" viewBox="0 0 400 600" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect width="400" height="600" fill="#F3F4F6"/>
+<path d="M175 250H225V300H175V250Z" fill="#9CA3AF"/>
+<svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" x="180" y="280">
+<path d="M20 10C15.0294 10 11 13.0294 11 18V22C11 26.9706 15.0294 30 20 30C24.9706 30 29 26.9706 29 22V18C29 13.0294 24.9706 10 20 10Z" fill="#9CA3AF"/>
+<path d="M35 32C35 26.4771 30.5229 22 25 22H15C9.47714 22 5 26.4771 5 32V35H7V32H15V35H17V32H23V35H25V32H33V35H35V32Z" fill="#9CA3AF"/>
+</svg>
+<text x="200" y="360" font-family="Arial, sans-serif" font-size="14" fill="#6B7280" text-anchor="middle">Image Not Available</text>
+</svg>

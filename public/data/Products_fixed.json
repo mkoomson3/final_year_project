@@ -1,6 +1,6 @@
 [
   {
-    "id": "men-1",
+    "id": "d4ba40ea-ae3e-4b34-921f-6c23f6b0394c",
     "name": "Blue Cotton Shirt",
     "price": 80.99,
     "category": "men",
@@ -8,7 +8,7 @@
     "description": "Soft breathable cotton, perfect for summer."
   },
   {
-    "id": "women-1",
+    "id": "93046cdc-baa6-4efa-88c6-e6ab9ba3f1ca",
     "name": "Red special Dress",
     "price": 89.99,
     "category": "women",
@@ -16,7 +16,7 @@
     "description": "Elegant evening wear for special occasions."
   },
   {
-    "id": "men-2",
+    "id": "490313ab-ddb2-48fe-8f9b-7f2fe0d90b09",
     "name": "Wedding Dress",
     "price": 90.99,
     "category": "men",
@@ -24,7 +24,7 @@
     "description": "Soft breathable dress, perfect for wedding."
   },
   {
-    "id": "women-2",
+    "id": "98a44464-34d0-4de4-8355-3a11c802433b",
     "name": "White gown",
     "price": 89.99,
     "category": "women",
@@ -32,7 +32,7 @@
     "description": "Elegant wear for wedding."
   },
   {
-    "id": "men-3",
+    "id": "a10f383a-310a-4848-8b9f-1a2e9d727da8",
     "name": "Official Black Combo",
     "price": 85.99,
     "category": "men",
@@ -40,7 +40,7 @@
     "description": "Elegant evening wear for funeral."
   },
   {
-    "id": "women-3",
+    "id": "38c65fb1-5f33-4748-926c-38a06f7fdb92",
     "name": "Black Long Dress",
     "price": 89.99,
     "category": "women",
@@ -48,7 +48,7 @@
     "description": "Elegant evening wear for funeral."
   },
   {
-    "id": "men-4",
+    "id": "10d44e1b-ae68-443b-bd05-f36e50f3dccb",
     "name": "Special wear",
     "price": 88.99,
     "category": "men",
@@ -56,7 +56,7 @@
     "description": "Soft breathable wear, perfect for any occasion."
   },
   {
-    "id": "women-4",
+    "id": "6d235895-79cf-4086-bae9-16fa606cbaa5",
     "name": "Special wear",
     "price": 89.99,
     "category": "women",
@@ -64,7 +64,7 @@
     "description": "Elegant evening wear for special occasions."
   },
   {
-    "id": "men-5",
+    "id": "36e60111-ac86-4812-bcec-5623722576fd",
     "name": "White special",
     "price": 49.99,
     "category": "men",
@@ -72,7 +72,7 @@
     "description": "Soft breathable wear, perfect for special occasions."
   },
   {
-    "id": "women-5",
+    "id": "bfdf4c80-5e2f-42ff-978e-b702121ff1d1",
     "name": "Summer Dress",
     "price": 89.99,
     "category": "women",
@@ -80,7 +80,7 @@
     "description": "Elegant wear for summer."
   },
   {
-    "id": "men-6",
+    "id": "a46ce908-499c-4c65-b145-84c5bd106e8f",
     "name": "Black Official",
     "price": 100,
     "category": "men",
@@ -88,7 +88,7 @@
     "description": "Elegant wear for funeral."
   },
   {
-    "id": "women-6",
+    "id": "98e4cc03-a1df-4c65-904b-6771d0049f95",
     "name": "White gown",
     "price": 89.99,
     "category": "women",
@@ -96,7 +96,7 @@
     "description": "Elegant wear for wedding."
   },
   {
-    "id": "men-7",
+    "id": "71a50774-adc5-43a1-801f-2e1c99b34ce7",
     "name": "Brown Combo",
     "price": 96.99,
     "category": "men",
@@ -104,7 +104,7 @@
     "description": "Elegant wear for special occasions."
   },
   {
-    "id": "women-7",
+    "id": "634a37e5-58c7-434a-8644-66ba094135c7",
     "name": "Summer Dress",
     "price": 89.99,
     "category": "women",
@@ -112,7 +112,7 @@
     "description": "Elegant wear for summer."
   },
   {
-    "id": "men-8",
+    "id": "909be5f7-4b12-4c4a-b04a-ddaa7857b3cf",
     "name": "Special Combo",
     "price": 80.99,
     "category": "men",
@@ -120,7 +120,7 @@
     "description": "Soft breathable wear, perfect for special occasions."
   },
   {
-    "id": "women-8",
+    "id": "ae5338c6-7cea-43cb-808e-5dc8aea8d6ec",
     "name": "White Cotton Top",
     "price": 89.99,
     "category": "women",
@@ -128,7 +128,7 @@
     "description": "Soft breathable cotton, perfect for summer."
   },
   {
-    "id": "men-9",
+    "id": "d96a25a9-d595-4cee-962c-3e8a6484ad5f",
     "name": "Special Combo",
     "price": 94.99,
     "category": "men",
@@ -136,7 +136,7 @@
     "description": "Elegant wear for funeral."
   },
   {
-    "id": "women-9",
+    "id": "1d03cb3d-5a00-4e53-a5ad-0b4345db321c",
     "name": "Black Styler",
     "price": 89.99,
     "category": "women",
@@ -144,7 +144,7 @@
     "description": "Elegant wear for special occasions."
   },
   {
-    "id": "men-10",
+    "id": "964f59b6-1132-4416-b95b-5dabfcfafdb9",
     "name": "Official Combo",
     "price": 80.99,
     "category": "men",
@@ -152,7 +152,7 @@
     "description": "Elegant wear for special occasions."
   },
   {
-    "id": "women-10",
+    "id": "aebad5c4-6ef1-454c-88e1-a2e3b1ad2a88",
     "name": "White special gown",
     "price": 89.99,
     "category": "women",
@@ -160,7 +160,7 @@
     "description": "Elegant wear for wedding."
   },
   {
-    "id": "men-11",
+    "id": "1b7ec21f-cffd-4a5d-a088-14b09c40ebe8",
     "name": "Blue Cotton Shirt",
     "price": 49.99,
     "category": "men",
@@ -168,7 +168,7 @@
     "description": "Soft breathable cotton, perfect for summer."
   },
   {
-    "id": "women-11",
+    "id": "466e689e-6144-459f-b1c0-c511b2a20614",
     "name": "Official Dress",
     "price": 89.99,
     "category": "women",
@@ -176,7 +176,7 @@
     "description": "Elegant wear for special occasions."
   },
   {
-    "id": "men-12",
+    "id": "4eca1ddd-da8f-4aeb-8d72-4dbbee788423",
     "name": "Casual Blue Shirt",
     "price": 52.99,
     "category": "men",
@@ -184,7 +184,7 @@
     "description": "Comfortable cotton blend for everyday wear."
   },
   {
-    "id": "women-12",
+    "id": "5108d6ef-b422-44f1-af17-efbe42986aba",
     "name": "Elegant Red Dress",
     "price": 92.99,
     "category": "women",
@@ -192,7 +192,7 @@
     "description": "Perfect for dinner parties and special events."
   },
   {
-    "id": "men-13",
+    "id": "123c3076-341d-40e5-a966-e78e43c91cf7",
     "name": "Classic Blue Shirt",
     "price": 55.99,
     "category": "men",
@@ -200,7 +200,7 @@
     "description": "Timeless design with modern comfort."
   },
   {
-    "id": "women-13",
+    "id": "5817e046-5c2d-4efd-bb03-08774b910a80",
     "name": "Crimson Evening Gown",
     "price": 95.99,
     "category": "women",
@@ -208,7 +208,7 @@
     "description": "Sophisticated style for elegant occasions."
   },
   {
-    "id": "men-14",
+    "id": "1011489b-c249-4536-8cf2-1a097826e246",
     "name": "Premium Blue Shirt",
     "price": 58.99,
     "category": "men",
@@ -216,7 +216,7 @@
     "description": "High-quality fabric with superior comfort."
   },
   {
-    "id": "women-14",
+    "id": "5b4ad2b4-78bf-4d20-99f7-8d83280e74ad",
     "name": "Ruby Red Dress",
     "price": 98.99,
     "category": "women",
@@ -224,7 +224,7 @@
     "description": "Luxurious fabric with stunning silhouette."
   },
   {
-    "id": "men-15",
+    "id": "9e6f80dd-a670-4ab6-809b-aff281f4f3ea",
     "name": "Comfort Blue Shirt",
     "price": 45.99,
     "category": "men",
@@ -232,7 +232,7 @@
     "description": "Relaxed fit for maximum comfort."
   },
   {
-    "id": "women-15",
+    "id": "208cc34e-197a-44ed-8cfa-b8151dd691ca",
     "name": "Scarlet Evening Dress",
     "price": 85.99,
     "category": "women",

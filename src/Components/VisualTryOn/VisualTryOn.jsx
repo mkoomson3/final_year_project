@@ -213,7 +213,7 @@ const VisualTryOn = ({ product, isOpen, onClose }) => {
       } else if (err.response?.status === 500) {
         errorMessage += "Server error. Please try again.";
       } else if (err.code === 'ECONNREFUSED' || err.code === 'NETWORK_ERROR' || !err.response) {
-        errorMessage += "Cannot connect to server. Please check if the backend is running on port 5000.";
+        errorMessage += "Cannot connect to server. Please check if the backend is running on port 3001.";
       } else if (err.code === 'TIMEOUT' || err.code === 'ECONNABORTED') {
         errorMessage += "Request timed out. Please try again.";
       } else {

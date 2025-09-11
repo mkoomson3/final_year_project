@@ -70,7 +70,7 @@ const Cart = () => {
                   </div>
                   <div className="item-details">
                     <h3>{item.name}</h3>
-                    <p className="item-price">${item.price}</p>
+                    <p className="item-price">₵{item.price}</p>
                     <div className="quantity-controls">
                       <button
                         className="quantity-btn"
@@ -117,7 +117,7 @@ const Cart = () => {
                   </div>
                   <div className="item-details">
                     <h3>{item.name}</h3>
-                    <p className="item-price">${item.price}</p>
+                    <p className="item-price">₵{item.price}</p>
                   </div>
                   <div className="item-actions">
                     <button
@@ -144,7 +144,7 @@ const Cart = () => {
             <h2>Order Summary</h2>
             <div className="summary-item">
               <span>Subtotal ({items.length} items)</span>
-              <span>${total.toFixed(2)}</span>
+              <span>₵{total.toFixed(2)}</span>
             </div>
             <div className="summary-item">
               <span>Shipping</span>
@@ -152,7 +152,7 @@ const Cart = () => {
             </div>
             <div className="summary-item total">
               <span>Total</span>
-              <span>${total.toFixed(2)}</span>
+              <span>₵{total.toFixed(2)}</span>
             </div>
             <Link 
               to="/checkout" 

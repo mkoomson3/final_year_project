@@ -14,7 +14,22 @@ const loadState = () => {
     if (serializedState === null) {
       return initialState;
     }
-    return JSON.parse(serializedState);
+    const state = JSON.parse(serializedState);
+    
+    // Migration: Check if cart items have old string IDs (format: "men-1", "women-2", etc.)
+    // If so, clear the cart to avoid UUID conflicts
+    const hasOldFormatIds = state.items?.some(item => {
+      const id = item._id || item.id;
+      return typeof id === 'string' && /^(men|women|kids)-\d+$/.test(id);
+    });
+    
+    if (hasOldFormatIds) {
+      console.log('🔄 Migrating cart: Clearing old product IDs to use new UUID format');
+      localStorage.removeItem('cartState');
+      return initialState;
+    }
+    
+    return state;
   } catch (err) {
     console.error('Error loading cart state:', err);
     return initialState;
@@ -35,11 +50,21 @@ const cartSlice = createSlice({
           return;
         }
 
+        // Validate product ID format (should be UUID)
+        const productId = product._id || product.id;
+        const isValidUUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(productId);
+        
+        if (!isValidUUID) {
+          console.error('Invalid product ID format. Expected UUID, got:', productId);
+          return;
+        }
+
         // Ensure product has required fields
         const productWithId = {
-          _id: product._id || product.id || `temp-${Date.now()}`,
+          _id: productId,
+          id: productId, // Ensure both _id and id are set for compatibility
           name: product.name || 'Unknown Product',
-          image: product.image || '',
+          image: product.image_url || product.image || product.images?.[0] || '/images/placeholder.svg',
           price: product.price || 0,
           category: product.category || 'uncategorized',
           description: product.description || '',
@@ -139,8 +164,15 @@ const cartSlice = createSlice({
     },
     clearCart: (state) => {
       state.items = [];
+      state.savedItems = [];
       state.total = 0;
-      localStorage.setItem('cartState', JSON.stringify(state));
+      state.shippingInfo = null;
+      // Clear localStorage
+      try {
+        localStorage.removeItem('cartState');
+      } catch (err) {
+        console.error('Error clearing cart state from localStorage:', err);
+      }
     },
     setShippingInfo: (state, action) => {
       state.shippingInfo = action.payload;
@@ -160,4 +192,4 @@ export const {
   setShippingInfo
 } = cartSlice.actions;
 
-export default cartSlice.reducer; 
+export default cartSlice.reducer;

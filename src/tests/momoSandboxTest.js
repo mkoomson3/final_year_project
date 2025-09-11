@@ -2,7 +2,7 @@ const axios = require('axios');
 require('dotenv').config();
 
 // Test configuration
-const BASE_URL = 'http://localhost:5000'; // Adjust to your server port
+const BASE_URL = 'http://localhost:3001'; // Updated to match current backend port
 const TEST_USER_TOKEN = 'your_test_jwt_token_here'; // Replace with actual test token
 
 // Test data for different networks (Flutterwave)

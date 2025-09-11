@@ -1,43 +1,31 @@
-const Product = require('../models/Product');
+const Product = require('../models/ProductSupabase');
 
 // @desc    Fetch all products
 // @route   GET /api/products
 // @access  Public
 const getProducts = async (req, res) => {
-  const { category, dressType, size, color, minPrice, maxPrice } = req.query;
-  
-  let query = {};
-  
-  // Filter by category
-  if (category) {
-    query.category = category;
-  }
-  
-  // Filter by dress type
-  if (dressType) {
-    query.dressType = dressType;
-  }
-  
-  // Filter by size
-  if (size) {
-    query.size = { $in: [size] };
-  }
-  
-  // Filter by color
-  if (color) {
-    query.color = { $in: [color] };
-  }
-  
-  // Filter by price range
-  if (minPrice || maxPrice) {
-    query.price = {};
-    if (minPrice) query.price.$gte = Number(minPrice);
-    if (maxPrice) query.price.$lte = Number(maxPrice);
-  }
-
   try {
-    const products = await Product.find(query).populate('seller', 'name email');
-    res.json(products);
+    const { category, dress_type, size, color, min_price, max_price, search, page = 1, limit = 50 } = req.query;
+    
+    const filters = {};
+    
+    // Apply filters based on query params
+    if (category) filters.category = category;
+    if (dress_type) filters.dress_type = dress_type;
+    if (size) filters.size = size;
+    if (color) filters.color = color;
+    if (min_price) filters.min_price = parseFloat(min_price);
+    if (max_price) filters.max_price = parseFloat(max_price);
+    
+    // Use search method if search term provided, otherwise use findAll
+    let result;
+    if (search) {
+      result = await Product.search(search, parseInt(page), parseInt(limit), filters);
+    } else {
+      result = await Product.findAll(parseInt(page), parseInt(limit), filters);
+    }
+    
+    res.json(result);
   } catch (error) {
     res.status(500).json({ message: 'Error fetching products', error: error.message });
   }
@@ -48,7 +36,7 @@ const getProducts = async (req, res) => {
 // @access  Public
 const getProductById = async (req, res) => {
   try {
-    const product = await Product.findById(req.params.id).populate('seller', 'name email');
+    const product = await Product.findById(req.params.id);
     if (product) {
       res.json(product);
     } else {

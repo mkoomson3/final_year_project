@@ -5,6 +5,7 @@ import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import Navbar from './Components/Navbar/Navbar';
 import Footer from './Components/Footer/Footer';
+import Chatbot from './Components/Chatbot';
 import LandingPage from './Pages/LandingPage';
 import Shop from './Pages/Shop';
 import ShopCategory from './Pages/ShopCategory';
@@ -12,6 +13,8 @@ import Product from './Pages/Product';
 import Cart from './Pages/Cart';
 import Checkout from './Pages/Checkout';
 import OrderConfirmation from './Pages/OrderConfirmation';
+import PaymentSuccess from './Pages/PaymentSuccess';
+import PaymentFailed from './Pages/PaymentFailed';
 import ShippingInfo from './Pages/ShippingInfo';
 import LoginSignup from './Pages/LoginSignup';
 import Profile from './Pages/Profile';
@@ -35,6 +38,8 @@ console.log('Product:', typeof Product, Product);
 console.log('Cart:', typeof Cart, Cart);
 console.log('Checkout:', typeof Checkout, Checkout);
 console.log('OrderConfirmation:', typeof OrderConfirmation, OrderConfirmation);
+console.log('PaymentSuccess:', typeof PaymentSuccess, PaymentSuccess);
+console.log('PaymentFailed:', typeof PaymentFailed, PaymentFailed);
 console.log('ShippingInfo:', typeof ShippingInfo, ShippingInfo);
 console.log('LoginSignup:', typeof LoginSignup, LoginSignup);
 console.log('Profile:', typeof Profile, Profile);
@@ -112,10 +117,19 @@ const App = () => {
               </ProtectedRoute>
             } 
           />
+          <Route 
+            path="/payment/success" 
+            element={<PaymentSuccess />} 
+          />
+          <Route 
+            path="/payment/failed" 
+            element={<PaymentFailed />} 
+          />
         </Routes>
         <Footer />
         <FloatingTryOn />
         <StyleConsultant />
+        <Chatbot />
         <ToastContainer 
           position="top-right"
           autoClose={5000}
@@ -132,4 +146,4 @@ const App = () => {
   );
 }
 
-export default App; 
+export default App;
