@@ -33,7 +33,8 @@ const generateTryOn = async (req, res) => {
       repaint_hands = false,
       repaint_feet = false,
       repaint_other_garment = true,
-      model_type = 'SD_V1'
+      model_type = 'SD_V1',
+      webhook
     } = req.body;
 
     // Check if we have the required files/URLs
@@ -51,6 +52,24 @@ const generateTryOn = async (req, res) => {
       });
     }
 
+    // Validate garment_type
+    const validGarmentTypes = ['Top', 'Bottom', 'Full body'];
+    if (!validGarmentTypes.includes(garment_type)) {
+      return res.status(400).json({
+        success: false,
+        message: 'garment_type must be one of: Top, Bottom, Full body'
+      });
+    }
+
+    // Validate model_type
+    const validModelTypes = ['SD_V1', 'SD_V2', 'SD_V3', 'HD'];
+    if (!validModelTypes.includes(model_type)) {
+      return res.status(400).json({
+        success: false,
+        message: 'model_type must be one of: SD_V1, SD_V2, SD_V3, HD'
+      });
+    }
+
     // Prepare the form data for the try-on API
     const FormData = require('form-data');
     const formData = new FormData();
@@ -61,13 +80,19 @@ const generateTryOn = async (req, res) => {
       contentType: req.file.mimetype
     });
 
-    // Add garment image URL
+    // Add required parameters
     formData.append('image_garment_url', image_garment_url);
     formData.append('garment_type', garment_type);
-    formData.append('repaint_hands', repaint_hands);
-    formData.append('repaint_feet', repaint_feet);
-    formData.append('repaint_other_garment', repaint_other_garment);
+    
+    // Add optional parameters
+    formData.append('repaint_hands', repaint_hands.toString());
+    formData.append('repaint_feet', repaint_feet.toString());
+    formData.append('repaint_other_garment', repaint_other_garment.toString());
     formData.append('model_type', model_type);
+    
+    if (webhook) {
+      formData.append('webhook', webhook);
+    }
 
     // Make request to try-on API
     const tryOnResponse = await axios.post(
@@ -177,7 +202,12 @@ const generateTryOnURL = async (req, res) => {
     const {
       image_garment_url,
       image_model_url,
-      garment_type = 'Top'
+      garment_type = 'Top',
+      repaint_hands = false,
+      repaint_feet = false,
+      repaint_other_garment = true,
+      model_type = 'SD_V1',
+      webhook
     } = req.body;
 
     if (!image_garment_url || !image_model_url) {
@@ -187,14 +217,43 @@ const generateTryOnURL = async (req, res) => {
       });
     }
 
+    // Validate garment_type
+    const validGarmentTypes = ['Top', 'Bottom', 'Full body'];
+    if (!validGarmentTypes.includes(garment_type)) {
+      return res.status(400).json({
+        success: false,
+        message: 'garment_type must be one of: Top, Bottom, Full body'
+      });
+    }
+
+    // Validate model_type
+    const validModelTypes = ['SD_V1', 'SD_V2', 'SD_V3', 'HD'];
+    if (!validModelTypes.includes(model_type)) {
+      return res.status(400).json({
+        success: false,
+        message: 'model_type must be one of: SD_V1, SD_V2, SD_V3, HD'
+      });
+    }
+
+    // Prepare the JSON payload
+    const payload = {
+      image_garment_url,
+      image_model_url,
+      garment_type,
+      repaint_hands,
+      repaint_feet,
+      repaint_other_garment,
+      model_type
+    };
+
+    if (webhook) {
+      payload.webhook = webhook;
+    }
+
     // Make request to try-on API with URLs
     const tryOnResponse = await axios.post(
       'https://api-service.huhu.ai/tryon/v1',
-      {
-        image_garment_url,
-        image_model_url,
-        garment_type
-      },
+      payload,
       {
         headers: {
           'Content-Type': 'application/json',
@@ -207,7 +266,7 @@ const generateTryOnURL = async (req, res) => {
     res.json({
       success: true,
       job_id: tryOnResponse.data.job_id,
-      status: tryOnResponse.data.status || 'processing',
+      status: tryOnResponse.data.status || 'initiated',
       message: 'Virtual try-on initiated successfully'
     });
 
