@@ -84,12 +84,49 @@ const Chatbot = () => {
   };
 
   const formatMessage = (text) => {
-    return text.split('\n').map((line, index) => (
-      <React.Fragment key={index}>
-        {line}
-        {index < text.split('\n').length - 1 && <br />}
-      </React.Fragment>
-    ));
+    // Convert markdown-like formatting to HTML
+    let formattedText = text;
+    
+    // Handle code blocks (```code```)
+    formattedText = formattedText.replace(/```([\s\S]*?)```/g, '<pre><code>$1</code></pre>');
+    
+    // Handle inline code (`code`)
+    formattedText = formattedText.replace(/`([^`]+)`/g, '<code>$1</code>');
+    
+    // Handle bold (**text**)
+    formattedText = formattedText.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+    
+    // Handle italic (*text*)
+    formattedText = formattedText.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+    
+    // Handle headers (## text)
+    formattedText = formattedText.replace(/^## (.*$)/gm, '<h3>$1</h3>');
+    formattedText = formattedText.replace(/^# (.*$)/gm, '<h2>$1</h2>');
+    
+    // Handle bullet points (• text or - text)
+    formattedText = formattedText.replace(/^[•-] (.*$)/gm, '<li>$1</li>');
+    
+    // Wrap consecutive list items in <ul>
+    formattedText = formattedText.replace(/(<li>.*<\/li>)/gs, (match) => {
+      return '<ul>' + match + '</ul>';
+    });
+    
+    // Handle numbered lists (1. text)
+    formattedText = formattedText.replace(/^\d+\. (.*$)/gm, '<li>$1</li>');
+    
+    // Wrap consecutive numbered list items in <ol>
+    formattedText = formattedText.replace(/(<li>.*<\/li>)/gs, (match, offset, string) => {
+      // Check if this is part of a numbered list by looking at the original pattern
+      if (text.match(/^\d+\./m)) {
+        return '<ol>' + match + '</ol>';
+      }
+      return match;
+    });
+    
+    // Handle line breaks
+    formattedText = formattedText.replace(/\n/g, '<br />');
+    
+    return <div dangerouslySetInnerHTML={{ __html: formattedText }} />;
   };
 
   return (

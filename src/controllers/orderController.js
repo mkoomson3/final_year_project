@@ -41,7 +41,12 @@ const getOrderById = async (req, res) => {
     const order = await Order.findById(req.params.id);
 
     if (order) {
-      res.json(order);
+      // Check if the user owns this order or is an admin
+      if (order.user_id === req.user.id || req.user.is_admin) {
+        res.json(order);
+      } else {
+        res.status(403).json({ message: 'Not authorized to view this order' });
+      }
     } else {
       res.status(404).json({ message: 'Order not found' });
     }
@@ -127,6 +132,43 @@ const updateOrderToDelivered = async (req, res) => {
   }
 };
 
+// @desc    Track order by tracking number
+// @route   GET /api/orders/track/:trackingNumber
+// @access  Public
+const trackOrderByTrackingNumber = async (req, res) => {
+  try {
+    const { trackingNumber } = req.params;
+    
+    if (!trackingNumber) {
+      return res.status(400).json({ 
+        success: false, 
+        message: 'Tracking number is required' 
+      });
+    }
+
+    const order = await Order.findByTrackingNumber(trackingNumber);
+
+    if (!order) {
+      return res.status(404).json({ 
+        success: false, 
+        message: 'Order not found with this tracking number' 
+      });
+    }
+
+    res.json({
+      success: true,
+      order: order
+    });
+  } catch (error) {
+    console.error('Error tracking order:', error);
+    res.status(500).json({ 
+      success: false, 
+      message: 'Error tracking order', 
+      error: error.message 
+    });
+  }
+};
+
 module.exports = {
   createOrder,
   getOrderById,
@@ -134,4 +176,5 @@ module.exports = {
   getMyOrders,
   getOrders,
   updateOrderToDelivered,
-}; 
+  trackOrderByTrackingNumber,
+};

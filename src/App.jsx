@@ -13,6 +13,8 @@ import Product from './Pages/Product';
 import Cart from './Pages/Cart';
 import Checkout from './Pages/Checkout';
 import OrderConfirmation from './Pages/OrderConfirmation';
+import OrderDetails from './Pages/OrderDetails';
+import OrderTracking from './Pages/OrderTracking';
 import PaymentSuccess from './Pages/PaymentSuccess';
 import PaymentFailed from './Pages/PaymentFailed';
 import ShippingInfo from './Pages/ShippingInfo';
@@ -109,6 +111,15 @@ const App = () => {
               </ProtectedRoute>
             } 
           />
+          <Route 
+            path="/orders/:orderId" 
+            element={
+              <ProtectedRoute>
+                <OrderDetails />
+              </ProtectedRoute>
+            } 
+          />
+          <Route path="/track-order" element={<OrderTracking />} />
           <Route 
             path="/shipping-info" 
             element={

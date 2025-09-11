@@ -246,6 +246,37 @@ class Order {
     }
   }
 
+  // Find order by tracking number
+  static async findByTrackingNumber(trackingNumber) {
+    try {
+      const { data, error } = await supabase
+        .from('orders')
+        .select(`
+          *,
+          order_items (
+            *,
+            products (
+              id,
+              name,
+              image_url,
+              price
+            )
+          )
+        `)
+        .eq('tracking_number', trackingNumber)
+        .single();
+
+      if (error) {
+        if (error.code === 'PGRST116') return null; // No rows found
+        throw error;
+      }
+      
+      return data;
+    } catch (error) {
+      throw new Error(`Error finding order by tracking number: ${error.message}`);
+    }
+  }
+
   // Update order status
   async updateStatus(status) {
     try {

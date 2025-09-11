@@ -1,0 +1,208 @@
+const axios = require('axios');
+const multer = require('multer');
+const path = require('path');
+
+// Configure multer for file uploads
+const storage = multer.memoryStorage();
+const upload = multer({
+  storage: storage,
+  limits: {
+    fileSize: 6 * 1024 * 1024, // 6MB limit
+  },
+  fileFilter: (req, file, cb) => {
+    const allowedTypes = /jpeg|jpg|png/;
+    const extname = allowedTypes.test(path.extname(file.originalname).toLowerCase());
+    const mimetype = allowedTypes.test(file.mimetype);
+
+    if (mimetype && extname) {
+      return cb(null, true);
+    } else {
+      cb(new Error('Only JPG and PNG images are allowed'));
+    }
+  }
+});
+
+// @desc    Generate virtual try-on
+// @route   POST /api/tryon/generate
+// @access  Public
+const generateTryOn = async (req, res) => {
+  try {
+    const {
+      image_garment_url,
+      garment_type = 'Top',
+      repaint_hands = false,
+      repaint_feet = false,
+      repaint_other_garment = true,
+      model_type = 'SD_V1'
+    } = req.body;
+
+    // Check if we have the required files/URLs
+    if (!req.file && !image_garment_url) {
+      return res.status(400).json({
+        success: false,
+        message: 'Model image file and garment image URL are required'
+      });
+    }
+
+    if (!req.file) {
+      return res.status(400).json({
+        success: false,
+        message: 'Model image file is required'
+      });
+    }
+
+    // Prepare the form data for the try-on API
+    const FormData = require('form-data');
+    const formData = new FormData();
+
+    // Add model image file
+    formData.append('image_model_file', req.file.buffer, {
+      filename: req.file.originalname,
+      contentType: req.file.mimetype
+    });
+
+    // Add garment image URL
+    formData.append('image_garment_url', image_garment_url);
+    formData.append('garment_type', garment_type);
+    formData.append('repaint_hands', repaint_hands);
+    formData.append('repaint_feet', repaint_feet);
+    formData.append('repaint_other_garment', repaint_other_garment);
+    formData.append('model_type', model_type);
+
+    // Make request to try-on API
+    const tryOnResponse = await axios.post(
+      'https://api.tryon.huhu.ai/v1/requests',
+      formData,
+      {
+        headers: {
+          ...formData.getHeaders(),
+          'Authorization': `Bearer ${process.env.TRYON_API_KEY}`
+        },
+        timeout: 30000 // 30 seconds timeout
+      }
+    );
+
+    if (tryOnResponse.data.status === 'initiated') {
+      res.json({
+        success: true,
+        job_id: tryOnResponse.data.job_id,
+        status: tryOnResponse.data.status,
+        message: 'Virtual try-on initiated successfully'
+      });
+    } else {
+      throw new Error('Failed to initiate virtual try-on');
+    }
+
+  } catch (error) {
+    console.error('Virtual try-on error:', error);
+    
+    if (error.response?.status === 401) {
+      return res.status(401).json({
+        success: false,
+        message: 'Invalid API key for virtual try-on service'
+      });
+    }
+    
+    if (error.response?.status === 429) {
+      return res.status(429).json({
+        success: false,
+        message: 'Rate limit exceeded. Please try again later.'
+      });
+    }
+
+    res.status(500).json({
+      success: false,
+      message: 'Failed to generate virtual try-on',
+      error: error.response?.data?.message || error.message
+    });
+  }
+};
+
+// @desc    Get try-on status and result
+// @route   GET /api/tryon/status/:jobId
+// @access  Public
+const getTryOnStatus = async (req, res) => {
+  try {
+    const { jobId } = req.params;
+
+    if (!jobId) {
+      return res.status(400).json({
+        success: false,
+        message: 'Job ID is required'
+      });
+    }
+
+    // Check job status with try-on API
+    const statusResponse = await axios.get(
+      `https://api.tryon.huhu.ai/v1/requests/${jobId}`,
+      {
+        headers: {
+          'Authorization': `Bearer ${process.env.TRYON_API_KEY}`
+        },
+        timeout: 10000 // 10 seconds timeout
+      }
+    );
+
+    res.json({
+      success: true,
+      job_id: jobId,
+      status: statusResponse.data.status,
+      result: statusResponse.data.status === 'completed' ? statusResponse.data.result : null,
+      message: statusResponse.data.message || 'Status retrieved successfully'
+    });
+
+  } catch (error) {
+    console.error('Try-on status error:', error);
+    
+    if (error.response?.status === 404) {
+      return res.status(404).json({
+        success: false,
+        message: 'Job not found'
+      });
+    }
+
+    res.status(500).json({
+      success: false,
+      message: 'Failed to get try-on status',
+      error: error.response?.data?.message || error.message
+    });
+  }
+};
+
+// @desc    Test try-on API connection
+// @route   GET /api/tryon/test
+// @access  Public
+const testTryOnAPI = async (req, res) => {
+  try {
+    // Simple test to check if API key is valid
+    const testResponse = await axios.get(
+      'https://api.tryon.huhu.ai/v1/credits',
+      {
+        headers: {
+          'Authorization': `Bearer ${process.env.TRYON_API_KEY}`
+        },
+        timeout: 10000
+      }
+    );
+
+    res.json({
+      success: true,
+      message: 'Try-on API connection successful',
+      credits: testResponse.data.remaining_credits || 'Unknown'
+    });
+
+  } catch (error) {
+    console.error('Try-on API test error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Try-on API connection failed',
+      error: error.response?.data?.message || error.message
+    });
+  }
+};
+
+module.exports = {
+  generateTryOn: [upload.single('image_model_file'), generateTryOn],
+  getTryOnStatus,
+  testTryOnAPI,
+};

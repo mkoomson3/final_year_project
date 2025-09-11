@@ -4,6 +4,7 @@ import { useDispatch } from 'react-redux';
 import { addToCart } from '../store/slices/cartSlice';
 import { FaHeart, FaShare, FaShoppingCart, FaComments } from 'react-icons/fa';
 import TrustSignals from '../Components/TrustSignals';
+import VirtualTryOn from '../Components/VirtualTryOn';
 import './Product.css';
 
 const Product = () => {
@@ -146,7 +147,7 @@ const Product = () => {
         </div>
         <div className="product-info">
           <h1>{item.name}</h1>
-          <p className="product-price">${item.price}</p>
+          <p className="product-price">GH₵{(item.price / 100).toFixed(2)}</p>
           <p className="product-description">{item.description}</p>
           
           <div className="size-selector">
@@ -208,6 +209,8 @@ const Product = () => {
           <button className="add-to-cart-btn" onClick={handleAddToCart}>
             <FaShoppingCart /> Add to Cart
           </button>
+
+          <VirtualTryOn product={item} />
 
           <button className="style-advice-btn" onClick={openStyleConsultant}>
             <FaComments /> Get Style Advice

@@ -1,4 +1,5 @@
 const User = require('../models/UserSupabase');
+const { supabase } = require('../../config/supabase');
 const jwt = require('jsonwebtoken');
 
 // Generate JWT
@@ -155,29 +156,33 @@ const updateUserProfile = async (req, res) => {
       const updatedUser = await user.update(updateData);
 
       res.json({
-        id: updatedUser.id,
-        name: updatedUser.name,
-        email: updatedUser.email,
-        role: updatedUser.role,
-        isAdmin: updatedUser.is_admin,
-        phone: updatedUser.phone,
-        dateOfBirth: updatedUser.date_of_birth,
-        gender: updatedUser.gender,
-        profilePicture: updatedUser.profile_picture,
-        address: {
-          street: updatedUser.address_street,
-          city: updatedUser.address_city,
-          state: updatedUser.address_state,
-          postalCode: updatedUser.address_postal_code,
-          country: updatedUser.address_country
-        },
-        preferences: {
-          styles: updatedUser.style_preferences,
-          colors: updatedUser.favorite_colors,
-          brands: updatedUser.preferred_brands,
-          sizeChart: updatedUser.size_chart
-        },
-        token: generateToken(updatedUser.id),
+        success: true,
+        message: 'Profile updated successfully',
+        user: {
+          id: updatedUser.id,
+          name: updatedUser.name,
+          email: updatedUser.email,
+          role: updatedUser.role,
+          isAdmin: updatedUser.is_admin,
+          phone: updatedUser.phone,
+          dateOfBirth: updatedUser.date_of_birth,
+          gender: updatedUser.gender,
+          profilePicture: updatedUser.profile_picture,
+          address: {
+            street: updatedUser.address_street,
+            city: updatedUser.address_city,
+            state: updatedUser.address_state,
+            postalCode: updatedUser.address_postal_code,
+            country: updatedUser.address_country
+          },
+          preferences: {
+            styles: updatedUser.style_preferences,
+            colors: updatedUser.favorite_colors,
+            brands: updatedUser.preferred_brands,
+            sizeChart: updatedUser.size_chart
+          },
+          token: generateToken(updatedUser.id),
+        }
       });
     } else {
       res.status(404).json({ message: 'User not found' });
@@ -333,6 +338,97 @@ const getUserCart = async (req, res) => {
   }
 };
 
+// @desc    Get user's saved addresses
+// @route   GET /api/users/addresses
+// @access  Private
+const getUserAddresses = async (req, res) => {
+  try {
+    const { data, error } = await supabase
+      .from('user_addresses')
+      .select('*')
+      .eq('user_id', req.user.id)
+      .order('created_at', { ascending: false });
+
+    if (error) throw error;
+
+    res.json({
+      success: true,
+      addresses: data
+    });
+  } catch (error) {
+    console.error('Get user addresses error:', error);
+    res.status(500).json({ 
+      success: false, 
+      message: 'Server error' 
+    });
+  }
+};
+
+// @desc    Add new address
+// @route   POST /api/users/addresses
+// @access  Private
+const addUserAddress = async (req, res) => {
+  try {
+    const addressData = {
+      user_id: req.user.id,
+      label: req.body.label,
+      full_name: req.body.fullName,
+      address: req.body.address,
+      city: req.body.city,
+      state: req.body.state,
+      postal_code: req.body.postalCode,
+      country: req.body.country,
+      phone: req.body.phone
+    };
+
+    const { data, error } = await supabase
+      .from('user_addresses')
+      .insert([addressData])
+      .select()
+      .single();
+
+    if (error) throw error;
+
+    res.json({
+      success: true,
+      address: data,
+      message: 'Address added successfully'
+    });
+  } catch (error) {
+    console.error('Add user address error:', error);
+    res.status(500).json({ 
+      success: false, 
+      message: 'Server error' 
+    });
+  }
+};
+
+// @desc    Delete user address
+// @route   DELETE /api/users/addresses/:id
+// @access  Private
+const deleteUserAddress = async (req, res) => {
+  try {
+    const { error } = await supabase
+      .from('user_addresses')
+      .delete()
+      .eq('id', req.params.id)
+      .eq('user_id', req.user.id); // Ensure user can only delete their own addresses
+
+    if (error) throw error;
+
+    res.json({
+      success: true,
+      message: 'Address deleted successfully'
+    });
+  } catch (error) {
+    console.error('Delete user address error:', error);
+    res.status(500).json({ 
+      success: false, 
+      message: 'Server error' 
+    });
+  }
+};
+
 module.exports = {
   authUser,
   registerUser,
@@ -344,4 +440,7 @@ module.exports = {
   updateUser,
   getUserOrders,
   getUserCart,
+  getUserAddresses,
+  addUserAddress,
+  deleteUserAddress,
 };

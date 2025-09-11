@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { useSearchParams, useNavigate } from 'react-router-dom';
+import { useSearchParams, useNavigate, useLocation } from 'react-router-dom';
+import { useSelector } from 'react-redux';
 import axios from 'axios';
 import { API_URL } from '../config';
 import { toast } from 'react-toastify';
@@ -7,18 +8,47 @@ import { toast } from 'react-toastify';
 const PaymentSuccess = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
+  const location = useLocation();
+  const { user } = useSelector((state) => state.auth);
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(true);
   const reference = searchParams.get('reference');
 
   useEffect(() => {
-    if (reference) {
+    // Check if order details were passed from checkout
+    if (location.state?.orderId) {
+      fetchOrderDetails(location.state.orderId);
+    } else if (reference) {
       verifyPayment();
     } else {
       setLoading(false);
       toast.error('No payment reference found');
     }
-  }, [reference]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reference, location.state]);
+
+  const fetchOrderDetails = async (orderId) => {
+    try {
+      const response = await axios.get(
+        `${API_URL}/orders/${orderId}`,
+        {
+          headers: {
+            Authorization: `Bearer ${user?.token}`,
+          },
+        }
+      );
+      
+      if (response.data) {
+        setOrder(response.data);
+        toast.success('Order completed successfully!');
+      }
+    } catch (error) {
+      console.error('Error fetching order details:', error);
+      toast.error('Failed to fetch order details');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const verifyPayment = async () => {
     try {
@@ -43,7 +73,17 @@ const PaymentSuccess = () => {
   };
 
   const handleViewOrders = () => {
-    navigate('/orders');
+    navigate('/profile');
+  };
+
+  const handleViewOrderDetails = () => {
+    if (order?.id) {
+      navigate(`/orders/${order.id}`);
+    }
+  };
+
+  const formatPrice = (price) => {
+    return `GH₵${(price / 100).toFixed(2)}`;
   };
 
   if (loading) {
@@ -73,13 +113,19 @@ const PaymentSuccess = () => {
               <span>Order ID:</span>
               <span>{order.id}</span>
             </div>
+            {order.tracking_number && (
+              <div className="detail-row">
+                <span>Tracking Number:</span>
+                <span className="tracking-number">{order.tracking_number}</span>
+              </div>
+            )}
             <div className="detail-row">
               <span>Reference:</span>
-              <span>{reference}</span>
+              <span>{reference || 'N/A'}</span>
             </div>
             <div className="detail-row">
               <span>Amount:</span>
-              <span>₦{order.totalPrice?.toLocaleString()}</span>
+              <span>{formatPrice(order.total_price || 0)}</span>
             </div>
             <div className="detail-row">
               <span>Status:</span>
@@ -94,7 +140,12 @@ const PaymentSuccess = () => {
         </div>
 
         <div className="action-buttons">
-          <button onClick={handleViewOrders} className="btn-primary">
+          {order && (
+            <button onClick={handleViewOrderDetails} className="btn-primary">
+              View Order Details
+            </button>
+          )}
+          <button onClick={handleViewOrders} className="btn-secondary">
             View My Orders
           </button>
           <button onClick={handleContinueShopping} className="btn-secondary">
@@ -158,6 +209,14 @@ const PaymentSuccess = () => {
           font-weight: 600;
           color: #666;
         }
+
+        .tracking-number {
+          font-family: 'Courier New', monospace;
+          background: #e3f2fd;
+          padding: 4px 8px;
+          border-radius: 4px;
+          font-weight: 600;
+        }
         
         .status-badge {
           background: #e8f5e8;
@@ -176,12 +235,14 @@ const PaymentSuccess = () => {
         
         .action-buttons {
           display: flex;
-          gap: 15px;
+          gap: 10px;
           margin-top: 30px;
+          flex-wrap: wrap;
         }
         
         .btn-primary, .btn-secondary {
           flex: 1;
+          min-width: 150px;
           padding: 12px 20px;
           border: none;
           border-radius: 6px;

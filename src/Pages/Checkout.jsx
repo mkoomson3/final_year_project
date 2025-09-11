@@ -6,6 +6,7 @@ import PaystackPop from '@paystack/inline-js';
 import { API_URL, PAYSTACK_PUBLIC_KEY } from '../config';
 import axios from 'axios';
 import { toast } from 'react-toastify';
+import SavedAddresses from '../Components/SavedAddresses';
 import './Checkout.css';
 
 const Checkout = () => {
@@ -22,6 +23,7 @@ const Checkout = () => {
     region: '',
     additionalInfo: ''
   });
+  const [selectedAddressId, setSelectedAddressId] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
 
   const total = cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
@@ -143,11 +145,14 @@ const Checkout = () => {
             if (verifyResponse.data.success) {
               toast.success('Payment completed successfully!');
               dispatch(clearCart());
-              navigate('/payment/success', {
+              
+              // Navigate to order details page
+              const orderId = verifyResponse.data.order.id;
+              navigate(`/orders/${orderId}`, {
                 state: {
-                  orderId: verifyResponse.data.order.id,
                   paymentMethod: 'paystack',
-                  paymentDetails: verifyResponse.data
+                  paymentDetails: verifyResponse.data,
+                  fromCheckout: true
                 }
               });
             } else {
@@ -203,6 +208,18 @@ const Checkout = () => {
 
     // Initialize payment directly
     await initializePayment();
+  };
+
+  const handleAddressSelect = (address) => {
+    setSelectedAddressId(address.id);
+    setShippingData({
+      fullName: address.full_name,
+      phoneNumber: address.phone || '',
+      address: address.address,
+      city: address.city,
+      region: address.state || '',
+      additionalInfo: ''
+    });
   };
 
   // Early authentication check
@@ -271,6 +288,13 @@ const Checkout = () => {
         {/* Shipping Information Section */}
         <div className="shipping-section">
           <h3>Delivery Information</h3>
+          
+          {/* Saved Addresses */}
+          <SavedAddresses 
+            onSelectAddress={handleAddressSelect}
+            selectedAddressId={selectedAddressId}
+          />
+          
           <div className="shipping-form">
             <div className="form-row">
               <div className="form-field">
@@ -384,6 +408,12 @@ const Checkout = () => {
               />
             </div>
           </div>
+        </div>
+
+        {/* Saved Addresses Section */}
+        <div className="saved-addresses-section">
+          <h3>Saved Addresses</h3>
+          <SavedAddresses onSelectAddress={handleAddressSelect} />
         </div>
 
         {/* Order Summary */}
