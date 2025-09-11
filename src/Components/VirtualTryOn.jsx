@@ -61,9 +61,22 @@ const VirtualTryOn = ({ product }) => {
     setJobId(null);
 
     try {
+      // Download product image and convert to blob
+      const productImageResponse = await fetch(product.image_url);
+      if (!productImageResponse.ok) {
+        throw new Error('Failed to download product image');
+      }
+      
+      const productImageBlob = await productImageResponse.blob();
+      
+      // Create a File object from the blob
+      const productImageFile = new File([productImageBlob], 'product.jpg', { 
+        type: productImageBlob.type || 'image/jpeg' 
+      });
+
       const formData = new FormData();
       formData.append('image_model_file', modelImage);
-      formData.append('image_garment_url', product.image_url);
+      formData.append('image_garment_file', productImageFile);
       formData.append('garment_type', settings.garmentType);
       formData.append('repaint_hands', settings.repaintHands);
       formData.append('repaint_feet', settings.repaintFeet);
@@ -91,14 +104,15 @@ const VirtualTryOn = ({ product }) => {
       }
     } catch (error) {
       console.error('Virtual try-on error:', error);
-      toast.error(error.response?.data?.message || 'Failed to start virtual try-on');
+      toast.error(error.response?.data?.message || error.message || 'Failed to start virtual try-on');
       setLoading(false);
     }
   };
 
   const pollForResult = async (jobId) => {
-    const maxAttempts = 30; // 30 attempts * 5 seconds = 2.5 minutes max
+    const maxAttempts = 20; // 20 attempts * 10 seconds = 3.3 minutes max
     let attempts = 0;
+    let waitTime = 10000; // Start with 10 seconds
 
     const poll = async () => {
       try {
@@ -116,11 +130,21 @@ const VirtualTryOn = ({ product }) => {
         } else if (attempts >= maxAttempts) {
           throw new Error('Virtual try-on timed out');
         } else {
-          // Continue polling after 5 seconds
-          setTimeout(poll, 5000);
+          // Gradually increase wait time to avoid rate limits
+          waitTime = Math.min(waitTime + 2000, 20000); // Cap at 20 seconds
+          setTimeout(poll, waitTime);
         }
       } catch (error) {
         console.error('Polling error:', error);
+        
+        // Handle rate limit errors
+        if (error.response?.status === 429) {
+          const retryAfter = error.response.data?.retry_after || 30;
+          toast.warning(`Rate limit reached. Retrying in ${retryAfter} seconds...`);
+          setTimeout(poll, retryAfter * 1000);
+          return;
+        }
+        
         toast.error(error.message || 'Failed to get try-on results');
         setLoading(false);
       }
